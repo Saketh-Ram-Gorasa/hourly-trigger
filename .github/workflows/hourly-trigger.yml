@@ -1,0 +1,27 @@
+# Starts a workflow in another (private) repository every hour. GitHub does not fire cron schedules in private
+# repositories on the free plan, but does in public ones. The target repository and the token are secrets.
+name: hourly-trigger
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the target workflow
+        env:
+          GH_TOKEN: ${{ secrets.TRIGGER_TOKEN }}
+          TARGET_REPO: ${{ secrets.TARGET_REPO }}
+          TARGET_WORKFLOW: ${{ secrets.TARGET_WORKFLOW }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$TARGET_REPO" ] || [ -z "$TARGET_WORKFLOW" ]; then
+            echo "::error::Add the TRIGGER_TOKEN, TARGET_REPO and TARGET_WORKFLOW repository secrets"; exit 1
+          fi
+          gh workflow run "$TARGET_WORKFLOW" -R "$TARGET_REPO"
+          echo "started"
