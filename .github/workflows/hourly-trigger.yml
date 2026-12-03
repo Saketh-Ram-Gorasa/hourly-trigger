@@ -23,5 +23,6 @@ jobs:
           if [ -z "$GH_TOKEN" ] || [ -z "$TARGET_REPO" ] || [ -z "$TARGET_WORKFLOW" ]; then
             echo "::error::Add the TRIGGER_TOKEN, TARGET_REPO and TARGET_WORKFLOW repository secrets"; exit 1
           fi
-          gh workflow run "$TARGET_WORKFLOW" -R "$TARGET_REPO"
+          # REST dispatch needs only "Actions: write"; `gh workflow run` also reads the default branch, which needs more
+          gh api -X POST "repos/$TARGET_REPO/actions/workflows/$TARGET_WORKFLOW/dispatches" -f ref=main
           echo "started"
